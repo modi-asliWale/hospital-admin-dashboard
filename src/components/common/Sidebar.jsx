@@ -33,7 +33,7 @@ const menuItems = [
   { text: 'Settings', icon: Settings, path: '/settings' },
 ];
 
-const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
+const Sidebar = ({ mobileOpen, onDrawerToggle, isCollapsed }) => {
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -44,15 +44,18 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
     }
   };
 
-  const drawer = (
-    <Box>
+  const getDrawerContent = (collapsed) => (
+    <Box sx={{ overflowX: 'hidden', height: '100%', display: 'flex', flexDirection: 'column' }}>
       <Toolbar />
       <List component="ul" aria-label="Primary navigation links">
         {menuItems.map((item) => (
-          <ListItem key={item.text} component="li" disablePadding>
+          <ListItem key={item.text} component="li" disablePadding sx={{ display: 'block' }}>
             <ListItemButton
               onClick={() => handleNavigation(item.path)}
               sx={{
+                minHeight: 48,
+                justifyContent: collapsed ? 'center' : 'initial',
+                px: 2.5,
                 '&:hover': {
                   bgcolor: 'action.hover',
                 },
@@ -70,15 +73,20 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
               selected={location.pathname === item.path}
               aria-current={location.pathname === item.path ? 'page' : undefined}
             >
-              <ListItemIcon sx={{ color: location.pathname === item.path ? 'white' : 'inherit' }}>
+              <ListItemIcon sx={{ 
+                minWidth: 0,
+                mr: collapsed ? 0 : 3,
+                justifyContent: 'center',
+                color: location.pathname === item.path ? 'white' : 'inherit' 
+              }}>
                 <item.icon />
               </ListItemIcon>
-              <ListItemText primary={item.text} />
+              <ListItemText primary={item.text} sx={{ opacity: collapsed ? 0 : 1, display: collapsed ? 'none' : 'block' }} />
             </ListItemButton>
           </ListItem>
         ))}
       </List>
-      <Box sx={{ mt: 'auto', p: 2 }}>
+      <Box sx={{ mt: 'auto', p: 2, display: collapsed ? 'none' : 'block' }}>
         <ListItem component="li" disablePadding>
           <ListItemButton aria-label="Log out">
             <ListItemIcon>
@@ -88,15 +96,25 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
           </ListItemButton>
         </ListItem>
       </Box>
+       {/* Collapsed logout button version */}
+      <Box sx={{ mt: 'auto', p: 0, display: collapsed ? 'flex' : 'none', justifyContent: 'center', mb: 2 }}>
+          <ListItemButton aria-label="Log out" sx={{ justifyContent: 'center' }}>
+            <ListItemIcon sx={{ minWidth: 0, justifyContent: 'center' }}>
+              <Logout />
+            </ListItemIcon>
+          </ListItemButton>
+      </Box>
     </Box>
   );
+
+  const width = isCollapsed ? 64 : drawerWidth;
 
   return (
     <Box
       component="nav"
       id="primary-navigation"
       aria-label="Primary navigation"
-      sx={{ width: { sm: drawerWidth }, flexShrink: { sm: 0 } }}
+      sx={{ width: { sm: width }, flexShrink: { sm: 0 }, transition: 'width 0.2s' }}
     >
       <Drawer
         variant="temporary"
@@ -113,7 +131,7 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
           },
         }}
       >
-        {drawer}
+        {getDrawerContent(false)}
       </Drawer>
       <Drawer
         variant="permanent"
@@ -122,13 +140,15 @@ const Sidebar = ({ mobileOpen, onDrawerToggle }) => {
           display: { xs: 'none', sm: 'block' },
           '& .MuiDrawer-paper': { 
             boxSizing: 'border-box', 
-            width: drawerWidth,
+            width: width,
             bgcolor: 'background.paper',
+            transition: 'width 0.2s',
+            overflowX: 'hidden',
           },
         }}
         open
       >
-        {drawer}
+        {getDrawerContent(isCollapsed)}
       </Drawer>
     </Box>
   );

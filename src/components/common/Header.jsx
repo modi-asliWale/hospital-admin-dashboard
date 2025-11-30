@@ -1,15 +1,20 @@
-import { AppBar, Toolbar, Typography, IconButton, Box, Badge, Avatar, Tooltip } from '@mui/material';
+import { AppBar, Toolbar, Typography, IconButton, Box, Badge, Avatar, Tooltip, Breadcrumbs, Link } from '@mui/material';
 import {
   Brightness4,
   Brightness7,
   Notifications,
   AccountCircle,
   Menu as MenuIcon,
+  NavigateNext,
 } from '@mui/icons-material';
 import { useTheme } from '../../hooks/useTheme';
+import { useLocation, Link as RouterLink } from 'react-router-dom';
 
 const Header = ({ onMenuClick, isMenuOpen = false }) => {
   const { mode, toggleTheme } = useTheme();
+  const location = useLocation();
+
+  const pathnames = location.pathname.split('/').filter((x) => x);
 
   return (
     <AppBar 
@@ -26,10 +31,10 @@ const Header = ({ onMenuClick, isMenuOpen = false }) => {
           edge="start"
           color="inherit"
           onClick={onMenuClick}
-          aria-label="Open navigation menu"
+          aria-label="Toggle navigation menu"
           aria-controls="primary-navigation"
           aria-expanded={isMenuOpen ? 'true' : 'false'}
-          sx={{ mr: 2, display: { sm: 'none' } }}
+          sx={{ mr: 2 }}
         >
           <MenuIcon />
         </IconButton>
@@ -47,16 +52,33 @@ const Header = ({ onMenuClick, isMenuOpen = false }) => {
           Hospital Admin
         </Typography>
 
-        <Typography 
-          variant="subtitle1" 
+        <Breadcrumbs 
+          separator={<NavigateNext fontSize="small" />} 
+          aria-label="breadcrumb"
           sx={{ 
             flexGrow: 1,
             display: { xs: 'none', sm: 'block' },
-            color: 'text.secondary',
           }}
         >
-          Dashboard
-        </Typography>
+          <Link component={RouterLink} to="/" underline="hover" color="inherit">
+            Dashboard
+          </Link>
+          {pathnames.map((value, index) => {
+            const last = index === pathnames.length - 1;
+            const to = `/${pathnames.slice(0, index + 1).join('/')}`;
+            const label = value.replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+
+            return last ? (
+              <Typography color="text.primary" key={to}>
+                {label}
+              </Typography>
+            ) : (
+              <Link component={RouterLink} underline="hover" color="inherit" to={to} key={to}>
+                {label}
+              </Link>
+            );
+          })}
+        </Breadcrumbs>
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
           <Tooltip title={`Switch to ${mode === 'light' ? 'dark' : 'light'} mode`}>

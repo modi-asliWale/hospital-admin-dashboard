@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import {
   Paper,
   Typography,
@@ -23,7 +23,7 @@ const PatientLists = () => {
     filters: { department, shift, date, search },
   } = useFilters();
 
-  const applyFilters = (records, dateKey) => {
+  const applyFilters = useCallback((records, dateKey) => {
     const normalizedSearch = search.trim().toLowerCase();
 
     return records.filter((record) => {
@@ -49,21 +49,21 @@ const PatientLists = () => {
 
       return matchesDepartment && matchesShift && matchesDate && matchesSearch;
     });
-  };
+  }, [department, shift, date, search]);
 
   const admittedPatients = useMemo(
     () => applyFilters(patientListsData.admitted, 'admitDate'),
-    [department, shift, date, search],
+    [applyFilters],
   );
 
   const dischargedPatients = useMemo(
     () => applyFilters(patientListsData.discharged, 'dischargeDate'),
-    [department, shift, date, search],
+    [applyFilters],
   );
 
   const pendingPatients = useMemo(
     () => applyFilters(patientListsData.pending, 'date'),
-    [department, shift, date, search],
+    [applyFilters],
   );
 
   const tabCounts = [
